@@ -3,7 +3,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-// CipherRoom: Midnight at the Museum  (single file + JDBC leaderboard)
+// CipherRoom: Midnight at the Museum 
 
 // ---------- Interfaces ----------
 interface Hintable { 
