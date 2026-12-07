@@ -6,13 +6,29 @@ import java.util.Scanner;
 // CipherRoom: Midnight at the Museum  (single file + JDBC leaderboard)
 
 // ---------- Interfaces ----------
-interface Hintable { String getHint(); }
-interface Scorable { int getScore(); void addScore(int points); }
+interface Hintable { 
+    String getHint(); 
+}
+interface Scorable { 
+    int getScore(); void addScore(int points); 
+}
 
 // ---------- Custom exceptions ----------
-class WrongAnswerException extends Exception { WrongAnswerException(String m) { super(m); } }
-class TimeUpException extends Exception { TimeUpException(String m) { super(m); } }
-class HintLimitExceededException extends Exception { HintLimitExceededException(String m) { super(m); } }
+class WrongAnswerException extends Exception { 
+    WrongAnswerException(String m) {
+         super(m); 
+        } 
+    }
+class TimeUpException extends Exception { 
+    TimeUpException(String m) {
+         super(m); 
+        } 
+    }
+class HintLimitExceededException extends Exception { 
+    HintLimitExceededException(String m) { 
+        super(m); 
+    } 
+}
 
 // ---------- Puzzles: abstract class + inheritance ----------
 abstract class Puzzle implements Serializable, Hintable {
@@ -25,34 +41,56 @@ abstract class Puzzle implements Serializable, Hintable {
     }
     abstract boolean checkAnswer(String input);   // each child decides how to check
     abstract String getType();
-    public String getHint() { return hint; }
+    public String getHint() { 
+        return hint; 
+    }
 }
 
 class RiddlePuzzle extends Puzzle {
-    RiddlePuzzle(String q, String a, String h, int p, String s) { super(q, a, h, p, s); }
-    boolean checkAnswer(String input) { return input.trim().equalsIgnoreCase(answer); }
-    String getType() { return "Riddle"; }
+    RiddlePuzzle(String q, String a, String h, int p, String s) { 
+        super(q, a, h, p, s); 
+    }
+    boolean checkAnswer(String input) { 
+        return input.trim().equalsIgnoreCase(answer); 
+    }
+    String getType() { 
+        return "Riddle"; 
+    }
 }
 
 class MathPuzzle extends Puzzle {
-    MathPuzzle(String q, String a, String h, int p, String s) { super(q, a, h, p, s); }
-    boolean checkAnswer(String input) {
-        try { return Integer.parseInt(input.trim()) == Integer.parseInt(answer); }
-        catch (NumberFormatException e) { return false; }   // letters instead of a number
+    MathPuzzle(String q, String a, String h, int p, String s) { 
+        super(q, a, h, p, s); 
     }
-    String getType() { return "Math"; }
+    boolean checkAnswer(String input) {
+        try { 
+            return Integer.parseInt(input.trim()) == Integer.parseInt(answer); 
+        }
+        catch (NumberFormatException e) { 
+            return false; 
+        }   // letters instead of a number
+    }
+    String getType() { 
+        return "Math"; 
+    }
 }
 
 class CodePuzzle extends MathPuzzle {   // a code lock is also a number check
-    CodePuzzle(String q, String a, String h, int p, String s) { super(q, a, h, p, s); }
-    String getType() { return "Code Lock"; }
+    CodePuzzle(String q, String a, String h, int p, String s) { 
+        super(q, a, h, p, s); 
+    }
+    String getType() { 
+        return "Code Lock"; 
+    }
 }
 
 // ---------- Room, Player, GameState ----------
 class Room implements Serializable {
     String name, intro;
     ArrayList<Puzzle> puzzles = new ArrayList<>();
-    Room(String name, String intro) { this.name = name; this.intro = intro; }
+    Room(String name, String intro) { 
+        this.name = name; this.intro = intro; 
+    }
 }
 
 class Player implements Serializable, Scorable {
@@ -67,19 +105,27 @@ class Player implements Serializable, Scorable {
         name = n.substring(0, 1).toUpperCase() + n.substring(1);
         gamesPlayed++;
     }
-    void useHint() throws HintLimitExceededException { useHint(HINT_COST); }   // overloading 1
-    void useHint(int cost) throws HintLimitExceededException {                 // overloading 2
+    void useHint() throws HintLimitExceededException { 
+        useHint(HINT_COST); 
+    }   
+    void useHint(int cost) throws HintLimitExceededException {                 
         if (hintsUsed >= MAX_HINTS) throw new HintLimitExceededException("No hints left!");
         hintsUsed++;
         score -= cost;
     }
-    public int getScore() { return score; }
-    public void addScore(int p) { score += p; }
+    public int getScore() { 
+        return score; 
+    }
+    public void addScore(int p) { 
+        score += p; 
+    }
 }
 
-class GameState implements Serializable {   // everything we save, in one box
+class GameState implements Serializable {   
     Player player; ArrayList<Room> rooms; int roomIndex, secondsLeft;
-    GameState(Player p, ArrayList<Room> r, int i, int s) { player = p; rooms = r; roomIndex = i; secondsLeft = s; }
+    GameState(Player p, ArrayList<Room> r, int i, int s) { 
+        player = p; rooms = r; roomIndex = i; secondsLeft = s; 
+    }
 }
 
 // ---------- Timer: multithreading ----------
@@ -87,18 +133,32 @@ class TimerThread extends Thread {
     private volatile int secondsLeft;
     private volatile boolean running = true;
 
-    TimerThread(int seconds) { secondsLeft = seconds; setDaemon(true); }
+    TimerThread(int seconds) { 
+        secondsLeft = seconds; setDaemon(true); 
+    }
 
     public void run() {   // runs in the background after start()
         while (running && secondsLeft > 0) {
-            try { Thread.sleep(1000); secondsLeft--; }
-            catch (InterruptedException e) { return; }
+            try { 
+                Thread.sleep(1000); secondsLeft--; 
+            }
+            catch (InterruptedException e) { 
+                return; 
+            }
         }
     }
-    int getSecondsLeft() { return secondsLeft; }
-    boolean isTimeUp() { return secondsLeft <= 0; }
-    void stopTimer() { running = false; }
-    String time() { return String.format("%02d:%02d", secondsLeft / 60, secondsLeft % 60); }
+    int getSecondsLeft() { 
+        return secondsLeft; 
+    }
+    boolean isTimeUp() { 
+        return secondsLeft <= 0; 
+    }
+    void stopTimer() { 
+        running = false; 
+    }
+    String time() { 
+        return String.format("%02d:%02d", secondsLeft / 60, secondsLeft % 60); 
+    }
 }
 
 // ---------- Save file: serialization ----------
@@ -109,14 +169,18 @@ class SaveFile {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(FILE))) {
             out.writeObject(s);
             System.out.println("Game saved!");
-        } catch (IOException e) { System.out.println("Save failed: " + e.getMessage()); }
+        } 
+        catch (IOException e) { System.out.println("Save failed: " + e.getMessage()); }
     }
     static GameState load() {
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(FILE))) {
             return (GameState) in.readObject();
-        } catch (Exception e) { return null; }   // no file or unreadable file
+        } 
+        catch (Exception e) { return null; }   // no file or unreadable file
     }
-    static void delete() { new File(FILE).delete(); }
+    static void delete() { 
+        new File(FILE).delete(); 
+    }
 }
 
 // ---------- Database: JDBC leaderboard ----------
@@ -132,7 +196,10 @@ class Database {
             ps.setInt(2, score);
             ps.executeUpdate();
             System.out.println("Score saved to the database.");
-        } catch (SQLException e) { System.out.println("Database error: " + e.getMessage()); }
+        } 
+        catch (SQLException e) { 
+            System.out.println("Database error: " + e.getMessage()); 
+        }
     }
 
     static void showLeaderboard() {
@@ -146,7 +213,10 @@ class Database {
                 System.out.println(rank++ + ". " + rs.getString("player_name") + " - " + rs.getInt("score"));
             }
             if (rank == 1) System.out.println("No scores yet. Be the first!");
-        } catch (SQLException e) { System.out.println("Database error: " + e.getMessage()); }
+        } 
+        catch (SQLException e) { 
+            System.out.println("Database error: " + e.getMessage()); 
+        }
     }
 }
 
@@ -159,7 +229,9 @@ public class CipherRoom {
     int roomIndex;
     TimerThread timer;
 
-    public static void main(String[] args) { new CipherRoom().menu(); }
+    public static void main(String[] args) { 
+        new CipherRoom().menu(); 
+    }
 
     void menu() {
         while (true) {
@@ -170,19 +242,32 @@ public class CipherRoom {
             System.out.println("1. Start New Game\n2. Resume Saved Game\n3. Leaderboard\n4. Instructions\n5. Exit");
             System.out.print("> ");
             int choice;
-            try { choice = Integer.parseInt(sc.nextLine().trim()); }
-            catch (NumberFormatException e) { System.out.println("Enter a number from 1 to 5."); continue; }
+            try { 
+                choice = Integer.parseInt(sc.nextLine().trim()); 
+            }
+            catch (NumberFormatException e) { 
+                System.out.println("Enter a number from 1 to 5."); continue; 
+            }
 
             switch (choice) {
-                case 1: startNewGame(); break;
-                case 2: resumeGame(); break;
-                case 3: Database.showLeaderboard(); break;
+                case 1: 
+                    startNewGame(); 
+                    break;
+                case 2: 
+                    resumeGame(); 
+                    break;
+                case 3: 
+                    Database.showLeaderboard(); 
+                    break;
                 case 4:
                     System.out.println("\nSolve puzzles in 3 rooms to unlock the vault. You have 5 minutes.");
                     System.out.println("Commands: 'hint' (max 3, -2 pts), 'clues' (case notes), 'save'.");
                     break;
-                case 5: System.out.println("Games played: " + Player.gamesPlayed); return;
-                default: System.out.println("Invalid choice.");
+                case 5: 
+                    System.out.println("Games played: " + Player.gamesPlayed); 
+                    return;
+                default: 
+                    System.out.println("Invalid choice.");
             }
         }
     }
@@ -204,7 +289,7 @@ public class CipherRoom {
         GameState s = SaveFile.load();
         if (s == null) { System.out.println("No saved game found."); return; }
         player = s.player; rooms = s.rooms; roomIndex = s.roomIndex;
-        timer = new TimerThread(s.secondsLeft);   // threads can't be saved, so make a new one
+        timer = new TimerThread(s.secondsLeft);   
         say("Welcome back, Guard {name}. The clock is ticking...");
         play();
     }
@@ -265,7 +350,10 @@ public class CipherRoom {
         try {
             player.useHint();
             System.out.println("HINT: " + pz.getHint() + "  (-" + Player.HINT_COST + " points)");
-        } catch (HintLimitExceededException e) { System.out.println(e.getMessage()); }
+        } 
+        catch (HintLimitExceededException e) { 
+            System.out.println(e.getMessage()); 
+        }
     }
 
     void showClues() {
@@ -274,7 +362,9 @@ public class CipherRoom {
         for (int i = 0; i < player.clues.size(); i++) say((i + 1) + ". " + player.clues.get(i));
     }
 
-    void say(String text) { System.out.println(text.replace("{name}", player.name)); }
+    void say(String text) { 
+        System.out.println(text.replace("{name}", player.name)); 
+    }
 
     void endGame(boolean won) {
         timer.stopTimer();
@@ -285,7 +375,8 @@ public class CipherRoom {
             say("\nThe vault swings open just as Dr. Rao reaches for the Crown!");
             say("Police rush in. \"Good work, Guard {name}. The museum is safe.\"");
             System.out.println("\nFinal score: " + s + "  |  Rank: " + rank);
-        } else {
+        } 
+        else {
             System.out.println("\nTIME'S UP! The cameras have reset.");
             say("Dr. Rao slips out through the skylight. The Crown is gone, Guard {name}.");
             System.out.println("Final score: " + player.getScore());
