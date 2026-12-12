@@ -222,7 +222,7 @@ class Database {
 
 // ---------- The game ----------
 public class CipherRoom {
-    static final int TIME_LIMIT = 300;   // 5 minutes
+    static final int TIME_LIMIT = 480;   // 8 minutes time limit
     Scanner sc = new Scanner(System.in);
     Player player;
     ArrayList<Room> rooms;
@@ -260,7 +260,7 @@ public class CipherRoom {
                     Database.showLeaderboard(); 
                     break;
                 case 4:
-                    System.out.println("\nSolve puzzles in 3 rooms to unlock the vault. You have 5 minutes.");
+                    System.out.println("\nSolve puzzles in 3 rooms to unlock the vault. You have 8 minutes.");
                     System.out.println("Commands: 'hint' (max 3, -2 pts), 'clues' (case notes), 'save'.");
                     break;
                 case 5: 
@@ -281,7 +281,7 @@ public class CipherRoom {
         say("\n12:00 AM. The Heritage Museum goes dark.");
         say("Every door slams shut, {name}. The alarm screams once, then stops.");
         say("Your radio crackles: \"Guard {name}, the Cipher Crown is in the vault.");
-        say("Someone is still inside. You have 5 minutes before the cameras reset.\"");
+        say("Someone is still inside. You have 8 minutes before the cameras reset.\"");
         play();
     }
 
@@ -371,7 +371,11 @@ public class CipherRoom {
         if (won) {
             player.addScore(timer.getSecondsLeft() / 10);   // time bonus
             int s = player.getScore();
-            String rank = s >= 100 ? "Chief Inspector" : s >= 60 ? "Detective" : "Rookie Guard";
+            String rank; //= s >= 100 ? "Chief Inspector" : s >= 60 ? "Detective" : "Rookie Guard";
+            if(s>=130) rank = "Chief Inspector";
+            else if(s>=95) rank = "Detective";
+            else if(s>=60) rank = "Rookie Guard";
+            else rank = "Trainee";
             say("\nThe vault swings open just as Dr. Rao reaches for the Crown!");
             say("Police rush in. \"Good work, Guard {name}. The museum is safe.\"");
             System.out.println("\nFinal score: " + s + "  |  Rank: " + rank);
